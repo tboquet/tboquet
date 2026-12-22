@@ -1,16 +1,14 @@
-## Hi there 👋
+### Thomas Boquet
 
-<!--
-**tboquet/tboquet** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+I help my teams collaborate and automate effortlessly.
 
-Here are some ideas to get you started:
+Machine learning for real-time bidding at Trellis, part of Gen Digital. Montréal.
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+<a href="https://tboquet.github.io/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://tboquet.github.io/mosaic-dark.svg">
+    <img alt="Daily contributions over the last year, GitHub and GitLab together" src="https://tboquet.github.io/mosaic.svg">
+  </picture>
+</a>
+
+[tboquet.github.io](https://tboquet.github.io/) · [LinkedIn](https://www.linkedin.com/in/tboquet/)
