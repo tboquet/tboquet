@@ -11,6 +11,4 @@ Machine learning for real-time bidding at Trellis, part of Gen Digital. Montréa
   </picture>
 </a>
 
-GitHub and GitLab, one mosaic, refreshed every 10 minutes.
-
 [tboquet.github.io](https://tboquet.github.io/) · [LinkedIn](https://www.linkedin.com/in/tboquet/)
