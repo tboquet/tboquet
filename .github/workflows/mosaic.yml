@@ -1,0 +1,42 @@
+# Copies the GitHub + GitLab mosaic from tboquet.github.io into this repo, so the profile
+# README shows it from a file of its own instead of a remote image.
+name: Mosaic
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/mosaic.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mosaic
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the mosaic
+        run: |
+          curl -fsSL --retry 3 https://tboquet.github.io/mosaic-auto.svg -o "$RUNNER_TEMP/mosaic.svg"
+          # Accept only a plain drawing: an <svg> root with no scripts, links or external references.
+          head -c 200 "$RUNNER_TEMP/mosaic.svg" | grep -q '^<svg '
+          if grep -qiE '<script|href|<foreignObject|<image|url\(|on[a-z]+=' "$RUNNER_TEMP/mosaic.svg"; then
+            echo "::error::mosaic-auto.svg contains something other than shapes and text"; exit 1
+          fi
+          cp "$RUNNER_TEMP/mosaic.svg" mosaic.svg
+
+      - name: Commit when it changed
+        run: |
+          git add mosaic.svg
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Update the contribution mosaic"
+          git push
