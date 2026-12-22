@@ -1,5 +1,4 @@
-# Copies the GitHub + GitLab mosaic from tboquet.github.io into this repo, so the profile
-# README shows it from a file of its own instead of a remote image.
+# Copies the checked mosaic from tboquet.github.io into this repo for the profile README.
 name: Mosaic
 
 on:
@@ -8,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [.github/workflows/mosaic.yml]
+    paths: [.github/workflows/mosaic.yml, .github/scripts/check_svg.py]
 
 permissions:
   contents: write
@@ -20,12 +19,13 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
 
       - name: Download the mosaic
         run: |
-          curl -fsSL --retry 3 https://tboquet.github.io/mosaic-auto.svg -o "$RUNNER_TEMP/mosaic.svg"
+          curl -fsSL --retry 3 --max-time 60 --max-filesize 1000000 https://tboquet.github.io/mosaic-auto.svg -o "$RUNNER_TEMP/mosaic.svg"
           python3 -I .github/scripts/check_svg.py "$RUNNER_TEMP/mosaic.svg"
           cp "$RUNNER_TEMP/mosaic.svg" mosaic.svg
 
@@ -35,4 +35,4 @@ jobs:
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "Update the contribution mosaic"
-          git push
+          git pull -q --rebase && git push
