@@ -26,7 +26,12 @@ ALLOWED = {
 
 
 def check(path: str) -> None:
-    root = ET.parse(path).getroot()  # raises on truncated or malformed XML
+    raw = open(path, encoding="utf-8").read()
+    # ElementTree drops processing instructions, DOCTYPEs and comments, so check the raw text:
+    # the file must be one bare <svg> element with no prolog, stylesheet link or entity.
+    if not raw.startswith("<svg ") or "<?" in raw or "<!" in raw:
+        raise ValueError("only a bare <svg> document is accepted")
+    root = ET.fromstring(raw)  # raises on truncated or malformed XML
     if root.tag != f"{SVG}svg":
         raise ValueError("root is not <svg>")
     for el in root.iter():
