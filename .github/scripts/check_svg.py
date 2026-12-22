@@ -7,10 +7,17 @@ from pathlib import Path
 from typing import Final
 
 SVG: Final[str] = "{http://www.w3.org/2000/svg}"
-MAX_SIDE: Final[int] = 2000
-INT: Final[re.Pattern[str]] = re.compile(r"\d{1,4}")
-CAPTION: Final[re.Pattern[str]] = re.compile(r"[\d,]{1,9} contributions in the last year · GitHub and GitLab")
-DAY_TITLE: Final[re.Pattern[str]] = re.compile(r"\d{4}-\d{2}-\d{2}: \d{1,6} GitHub, \d{1,6} GitLab")
+# The site's calendar layout: 11px cells on a 14px step, 30px of weekday labels, 18px of months.
+STEP: Final[int] = 14
+LEFT: Final[int] = 30
+TOP: Final[int] = 18
+HEIGHT: Final[int] = 137
+WIDTHS: Final[frozenset[int]] = frozenset(LEFT + weeks * STEP - 3 for weeks in (53, 54))
+DAYS: Final[range] = range(365, 367)
+REQUIRED_LABELS: Final[frozenset[str]] = frozenset({"Mon", "Wed", "Fri", "Less", "More"})
+INT: Final[re.Pattern[str]] = re.compile(r"[0-9]{1,4}")
+CAPTION: Final[re.Pattern[str]] = re.compile(r"[0-9,]{1,9} contributions in the last year · GitHub and GitLab")
+DAY_TITLE: Final[re.Pattern[str]] = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}: [0-9]{1,6} GitHub, [0-9]{1,6} GitLab")
 LABELS: Final[frozenset[str]] = frozenset(
     "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec Mon Wed Fri Less More".split()
 )
@@ -55,16 +62,24 @@ def check(raw: str) -> None:
     _text_is(children[0], CAPTION)
     if children[1].attrib or list(children[1]) or children[1].text != STYLE:
         raise ValueError("only the site's own stylesheet is accepted")
+    labels: set[str] = set()
+    days = legend = 0
     for el in children[2:]:
         if el.tag == f"{SVG}text":
             _attrs(el, TEXT_ATTRS)
             if el.text not in LABELS or list(el):
                 raise ValueError(f"unexpected label {el.text!r}")
+            labels.add(el.text)
         elif el.tag == f"{SVG}rect":
             _attrs(el, RECT_ATTRS)
-            _check_rect_children(el)
+            if _is_day(el):
+                days += 1
+            else:
+                legend += 1
         else:
             raise ValueError(f"element {el.tag} is not allowed")
+    if days not in DAYS or legend != 5 or not REQUIRED_LABELS <= labels:
+        raise ValueError(f"not a year calendar: {days} days, {legend} legend squares, labels {sorted(labels)}")
     if any(el.tail and el.tail.strip() for el in root.iter()):
         raise ValueError("unexpected text between elements")
 
@@ -75,7 +90,7 @@ def _check_root(root: ET.Element) -> None:
     width, height = root.get("width", ""), root.get("height", "")
     if not (INT.fullmatch(width) and INT.fullmatch(height)):
         raise ValueError("width and height must be whole numbers")
-    if int(width) > MAX_SIDE or int(height) > MAX_SIDE or root.get("viewBox") != f"0 0 {width} {height}":
+    if int(width) not in WIDTHS or int(height) != HEIGHT or root.get("viewBox") != f"0 0 {width} {height}":
         raise ValueError("unexpected size or viewBox")
     if not CAPTION.fullmatch(root.get("aria-label", "")):
         raise ValueError("unexpected aria-label")
@@ -83,15 +98,20 @@ def _check_root(root: ET.Element) -> None:
         raise ValueError("unexpected text in <svg>")
 
 
-def _check_rect_children(rect: ET.Element) -> None:
+def _is_day(rect: ET.Element) -> bool:
+    """A day cell sits on the calendar grid and holds its date; a legend square holds nothing."""
     if rect.text and rect.text.strip():
         raise ValueError("unexpected text in <rect>")
     kids = list(rect)
     if not kids:
-        return
+        return False
     if len(kids) != 1 or kids[0].tag != f"{SVG}title":
         raise ValueError("a <rect> may hold only its day's <title>")
     _text_is(kids[0], DAY_TITLE)
+    x, y = int(rect.get("x", "")), int(rect.get("y", ""))
+    if (x - LEFT) % STEP or (y - TOP) % STEP or not TOP <= y <= TOP + 6 * STEP or x < LEFT:
+        raise ValueError(f"a day cell is off the grid at {x},{y}")
+    return True
 
 
 def _text_is(el: ET.Element, pattern: re.Pattern[str]) -> None:
@@ -100,6 +120,8 @@ def _text_is(el: ET.Element, pattern: re.Pattern[str]) -> None:
 
 
 def _attrs(el: ET.Element, rules: dict[str, re.Pattern[str]]) -> None:
+    if set(el.attrib) != set(rules):
+        raise ValueError(f"<{el.tag.removeprefix(SVG)}> needs exactly {sorted(rules)}")
     for attr, value in el.attrib.items():
         rule = rules.get(attr)
         if rule is None or not rule.fullmatch(value):

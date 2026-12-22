@@ -33,6 +33,12 @@ def test_the_sites_drawing_passes() -> None:
         pytest.param(re.sub(r'height="(\d+)"', 'height="99999"', GOOD, count=1), id="huge"),
         pytest.param(GOOD.replace("GitHub and GitLab</title>", "GitHub and GitLab, call 555</title>", 1), id="caption"),
         pytest.param(GOOD[:-200], id="truncated"),
+        pytest.param(GOOD.replace('width="769" height="137" viewBox="0 0 769 137"', 'width="0" height="137" viewBox="0 0 0 137"', 1), id="zero width"),
+        pytest.param(GOOD.replace('width="769" height="137" viewBox="0 0 769 137"', 'width="٧٦٩" height="137" viewBox="0 0 ٧٦٩ 137"', 1), id="non-ASCII digits"),
+        pytest.param(re.sub(r'<rect [^>]*><title>[^<]*</title></rect>', "", GOOD), id="no days"),
+        pytest.param(GOOD.replace(FIRST_RECT.group(), FIRST_RECT.group().replace('width="11" ', "")), id="missing width"),
+        pytest.param(GOOD.replace(FIRST_TEXT.group(), FIRST_TEXT.group().replace(' font-size="10"', "")), id="missing font size"),
+        pytest.param(GOOD.replace(FIRST_RECT.group(), FIRST_RECT.group().replace('x="', 'x="1', 1)), id="off grid"),
     ],
 )
 def test_anything_else_is_refused(bad: str) -> None:
