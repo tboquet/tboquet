@@ -1,6 +1,6 @@
 ### Thomas Boquet
 
-Seasoned AI executive transforming automation to achieve financial objectives. The measure is value delivered.
+Seasoned AI executive transforming automation to achieve financial objectives. The goal is value delivered.
 
 Machine learning for real-time bidding at Trellis, part of Gen Digital. Montréal.
 
