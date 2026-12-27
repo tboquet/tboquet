@@ -1,6 +1,6 @@
 ### Thomas Boquet
 
-I focus teams on the automation and AI that get them to their financial targets.
+I focus my teams on reaching their financial targets with automation and AI.
 
 Machine learning for real-time bidding at Trellis, part of Gen Digital. Montréal.
 
