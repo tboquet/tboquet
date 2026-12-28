@@ -1,6 +1,6 @@
 ### Thomas Boquet
 
-I help my teams collaborate and automate effortlessly.
+I focus my teams on reaching their financial targets with automation and AI.
 
 Machine learning for real-time bidding at Trellis, part of Gen Digital. Montréal.
 
